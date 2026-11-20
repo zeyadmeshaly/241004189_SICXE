@@ -10,8 +10,8 @@ A Python-based SIC/XE assembler project. The goal is to develop an assembler tha
 - [x] Print the assembly code to the terminal.
 - [x] Read assembly instructions line by line.
 - [x] Extract labels, opcodes, and operands.
-- [ ] Build the Symbol Table.
-- [ ] Implement Pass 1.
+- [x] Build the Symbol Table.
+- [x] Implement Pass 1.
 - [ ] Implement Pass 2.
 - [ ] Generate Object Code.
 
