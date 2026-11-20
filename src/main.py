@@ -59,6 +59,6 @@ for instruction in instruction:
         opcode = None
         operand = None
 
-print("label =", label)
-print("opcode = ", opcode)
-print("operand =", operand)
+    print("label =", label)
+    print("opcode = ", opcode)
+    print("operand =", operand)
