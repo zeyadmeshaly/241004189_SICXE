@@ -44,8 +44,8 @@ address0 = 0
 
 
 
-for instruction in instruction:
-    parts = instruction.split()
+for instructions in instruction:
+    parts = instructions.split()
 
     label = None
     opcode = None
@@ -57,14 +57,21 @@ for instruction in instruction:
         operand = parts[2]
 
     elif len(parts) == 2:
-        label = None
-        opcode = parts[0]
-        operand = parts[1]
+
+        if parts[0] in OPTAB or parts[0] in directives:
+
+            label = None
+            opcode = parts[0]
+            operand = parts[1]
+        else:
+            label = parts[0]
+            opcode = parts[1]
+            operand = None
 
     elif len(parts) == 1:
         label = None
-        opcode = None
-        operand = parts[0]
+        opcode = parts[0]
+        operand = None
 
     elif len(parts) == 0:
         label = None
@@ -97,7 +104,7 @@ for instruction in instruction:
 
     elif opcode == "RESB":
         LOCCTR += int(operand) #RESB beta5od 3aded el bytes el matloba
-    elif opcode == "Byte":
+    elif opcode == "BYTE": 
 
         if operand.startswith("C"):
             LOCCTR += len(operand[2:-1])
@@ -110,6 +117,8 @@ for instruction in instruction:
 length = LOCCTR - address0
 
 for symbol, address in SYMTAB.items(): #symbol betsalem address
+    print(symbol)
+    print(address)
     print(address0)
     print(length)
     
