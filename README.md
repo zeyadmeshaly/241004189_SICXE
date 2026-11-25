@@ -12,8 +12,8 @@ A Python-based SIC/XE assembler project. The goal is to develop an assembler tha
 - [x] Extract labels, opcodes, and operands.
 - [x] Build the Symbol Table.
 - [x] Implement Pass 1.
-- [ ] Implement Pass 2.
-- [ ] Generate Object Code.
+- [x] Implement Pass 2.
+- [x] Generate Object Code.
 
 ## Project Structure
 

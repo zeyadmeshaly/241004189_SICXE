@@ -6,13 +6,9 @@ print(file_path)
 
 file = open(file_path)
 
-# content = file.read() this reads the entire file i want to read line by line 
-# print(content)
+instruction = []
 
-instruction = [] 
-
-line = file.readline() 
-# print(line) this prints line by line very inefficient outside of a loop 
+line = file.readline()
 
 while line:
     line = line.strip()
@@ -21,7 +17,7 @@ while line:
         instruction.append(line)
 
     line = file.readline()
- 
+
 file.close()
 
 OPTAB = {
@@ -41,8 +37,7 @@ directives = ["START", "END", "WORD", "RESW", "RESB", "BYTE"]
 SYMTAB = {}
 LOCCTR = 0
 address0 = 0
-
-
+intermediate = []
 
 for instructions in instruction:
     parts = instructions.split()
@@ -59,7 +54,6 @@ for instructions in instruction:
     elif len(parts) == 2:
 
         if parts[0] in OPTAB or parts[0] in directives:
-
             label = None
             opcode = parts[0]
             operand = parts[1]
@@ -83,50 +77,127 @@ for instructions in instruction:
     print("operand =", operand)
 
     if opcode == "START":
-        address0 = int(operand,16) #3a4an ne2ol python en el string da hexadecimal
+        address0 = int(operand, 16)
         LOCCTR = address0
+
+    current_address = LOCCTR
+
+    intermediate.append({
+        "address": current_address,
+        "label": label,
+        "opcode": opcode,
+        "operand": operand
+    })
 
     if label is not None:
         if label in SYMTAB:
             print("we cant have double duplicates")
-
         else:
             SYMTAB[label] = LOCCTR
 
     if opcode in OPTAB:
-        LOCCTR += 3 #kol instruction 3 bytes fa el location counter beyzed 3 bytes
+        if opcode == "CLEAR":
+            LOCCTR += 2
+        else:
+            LOCCTR += 3
 
     elif opcode == "WORD":
-        LOCCTR +=3 #3a4an word 3 bytes
+        LOCCTR += 3
 
     elif opcode == "RESW":
-        LOCCTR += 3 * int(operand) #3a4an RESW 3 bytes kol word
+        LOCCTR += 3 * int(operand)
 
     elif opcode == "RESB":
-        LOCCTR += int(operand) #RESB beta5od 3aded el bytes el matloba
-    elif opcode == "BYTE": 
+        LOCCTR += int(operand)
+
+    elif opcode == "BYTE":
 
         if operand.startswith("C"):
             LOCCTR += len(operand[2:-1])
 
         elif operand.startswith("X"):
-            LOCCTR += len(operand[2:-1])//2
+            LOCCTR += len(operand[2:-1]) // 2
+
     elif opcode == "END":
-        pass #end me4 beyet3melha store
+        pass
 
 length = LOCCTR - address0
 
-for symbol, address in SYMTAB.items(): #symbol betsalem address
+for symbol, address in SYMTAB.items():
     print(symbol)
     print(address)
     print(address0)
     print(length)
-    
 
 
+object_code = []
+
+for instructions in intermediate:
+
+    address = instructions["address"]
+    opcode = instructions["opcode"]
+    operand = instructions["operand"]
+
+    machine_code = None
+
+    if opcode in OPTAB:
+
+        op = OPTAB[opcode]
+
+        if opcode == "RSUB":
+            machine_code = f"{op:02X}0000"
+
+        elif opcode == "CLEAR":
+            registers = {
+                "A": 0,
+                "X": 1,
+                "L": 2,
+                "B": 3,
+                "S": 4,
+                "T": 5,
+                "F": 6
+            }
+
+            register = registers[operand]
+            machine_code = f"{op:02X}{register:01X}0"
+
+        else:
+
+            if operand.endswith(",X"):
+                symbol = operand[:-2]
+                operand_address = SYMTAB[symbol] + 0x8000
+
+            elif operand in SYMTAB:
+                operand_address = SYMTAB[operand]
+
+            else:
+                operand_address = 0
+
+            machine_code = f"{op:02X}{operand_address:04X}"
+
+    elif opcode == "WORD":
+        value = int(operand)
+        machine_code = f"{value:06X}"
+
+    elif opcode == "BYTE":
+
+        if operand.startswith("C"):
+            value = operand[2:-1]
+            machine_code = "".join(
+                f"{ord(char):02X}" for char in value
+            )
+
+        elif operand.startswith("X"):
+            machine_code = operand[2:-1].upper()
+
+    if machine_code is not None:
+        object_code.append({
+            "address": address,
+            "code": machine_code
+        })
 
 
+print("\nOBJECT CODE")
 
-
-
-
+for item in object_code:
+    print(f"{item['address']:04X}", item["code"])
