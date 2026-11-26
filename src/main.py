@@ -1,6 +1,6 @@
 from pathlib import Path
 
-file_path = Path(__file__).resolve().parent.parent/"test"/"test1.asm"
+file_path = Path(__file__).resolve().parent.parent/"test"/"actual"/"input4.asm"
 
 print(file_path)
 
