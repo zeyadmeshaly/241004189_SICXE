@@ -201,3 +201,90 @@ print("\nOBJECT CODE")
 
 for item in object_code:
     print(f"{item['address']:04X}", item["code"])
+
+
+program_name = intermediate[0]["label"]
+header_record = f"H^{program_name:<6}^{address0:06X}^{length:06X}"
+
+
+text_records = []
+current_record = []
+record_start = None
+record_length = 0
+
+for item in intermediate:
+
+    opcode = item["opcode"]
+    address = item["address"]
+
+    if opcode == "RESW" or opcode == "RESB":
+
+        if current_record:
+            text_records.append(
+                f"T^{record_start:06X}^{record_length:02X}^" +
+                "^".join(current_record)
+            )
+
+            current_record = []
+            record_length = 0
+            record_start = None
+
+    for obj in object_code:
+
+        if obj["address"] == address:
+
+            code = obj["code"]
+            code_length = len(code) // 2
+
+            if record_length + code_length > 30:
+
+                text_records.append(
+                    f"T^{record_start:06X}^{record_length:02X}^" +
+                    "^".join(current_record)
+                )
+
+                current_record = []
+                record_length = 0
+                record_start = None
+
+            if record_start is None:
+                record_start = address
+
+            current_record.append(code)
+            record_length += code_length
+
+            break
+
+
+if current_record:
+
+    text_records.append(
+        f"T^{record_start:06X}^{record_length:02X}^" +
+        "^".join(current_record)
+    )
+
+
+first_instruction = None
+
+for item in intermediate:
+
+    if item["opcode"] == "END":
+        if item["operand"] in SYMTAB:
+            first_instruction = SYMTAB[item["operand"]]
+        break
+
+if first_instruction is None:
+    first_instruction = address0
+
+end_record = f"E^{first_instruction:06X}"
+
+
+print("\nOBJECT PROGRAM")
+print("----------------")
+
+print(header_record)
+
+for record in text_records:
+    print(record)
+
+print(end_record)

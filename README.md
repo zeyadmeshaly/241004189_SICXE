@@ -3,18 +3,6 @@
 ## Description
 A Python-based SIC/XE assembler project. The goal is to develop an assembler that reads SIC/XE assembly language instructions and translates them into machine code.
 
-## Current Progress
-
-- [x] Open an assembly source file.
-- [x] Read the entire file.
-- [x] Print the assembly code to the terminal.
-- [x] Read assembly instructions line by line.
-- [x] Extract labels, opcodes, and operands.
-- [x] Build the Symbol Table.
-- [x] Implement Pass 1.
-- [x] Implement Pass 2.
-- [x] Generate Object Code.
-
 ## Project Structure
 
 ```text
